@@ -5,12 +5,23 @@ const analyzeTranscript = async (transcript) => {
   }
 
   const prompt = `You are a meeting analysis assistant. Analyze the meeting transcript below and output ONLY valid JSON matching this exact structure — no markdown, no explanation, no code fences:
-{"summary": "", "key_decisions": [], "action_items": [{"task": "", "owner": "", "deadline": ""}], "follow_up_email": ""}
+
+{
+  "summary": "",
+  "overall_tone": "",
+  "key_decisions": [],
+  "action_items": [{"task": "", "owner": "", "deadline": "", "priority": ""}],
+  "follow_up_email": ""
+}
+
 Rules:
+- overall_tone: one of "positive", "neutral", or "tense" — based on how the discussion sounded, not the content itself
 - key_decisions: only firm conclusions, not discussion points
 - action_items: only if a task has a clear owner or implied owner
+- priority: one of "high", "medium", "low" — based on urgency/deadline proximity mentioned in the transcript
 - If owner/deadline isn't mentioned, use "not specified"
 - follow_up_email: professional tone, recap decisions + tasks, sign off generically
+
 Transcript:
 ${transcript}`;
 

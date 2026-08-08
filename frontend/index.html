@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Meeting Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>AI Meeting Assistant</h1>
+      <p class="subtitle">Extract key insights, decisions, action items, overall tone, and follow-up emails instantly.</p>
+    </header>
+
+    <main class="main-content">
+      <!-- Input Card -->
+      <section class="card input-section">
+        <label for="transcriptInput" class="section-title">Meeting Transcript</label>
+        <textarea 
+          id="transcriptInput" 
+          rows="8" 
+          placeholder="Paste your meeting transcript or notes here..."
+        ></textarea>
+        
+        <div class="actions">
+          <button id="analyzeBtn" class="btn btn-primary">Analyze Transcript</button>
+        </div>
+
+        <!-- Inline Validation Error -->
+        <div id="inputError" class="error-text hidden">Please paste a meeting transcript to analyze.</div>
+      </section>
+
+      <!-- Loading State -->
+      <div id="loadingIndicator" class="loading-container hidden">
+        <div class="spinner"></div>
+        <p class="loading-text">Analyzing transcript...</p>
+      </div>
+
+      <!-- General Error Message Area -->
+      <div id="errorMessage" class="error-banner hidden">
+        <span id="errorText">An error occurred while analyzing the transcript.</span>
+      </div>
+
+      <!-- Results Section (hidden by default) -->
+      <section id="resultsSection" class="results-container hidden">
+        <!-- 1. Summary & Overall Tone -->
+        <div class="card result-card">
+          <div class="card-header-flex">
+            <h2>Summary</h2>
+            <div id="toneBadge" class="badge hidden">Tone: <span id="toneValue"></span></div>
+          </div>
+          <p id="summaryText" class="summary-paragraph"></p>
+        </div>
+
+        <!-- 2. Key Decisions -->
+        <div class="card result-card">
+          <h2>Key Decisions</h2>
+          <ul id="keyDecisionsList" class="decisions-list"></ul>
+        </div>
+
+        <!-- 3. Action Items -->
+        <div class="card result-card">
+          <h2>Action Items</h2>
+          <div class="table-responsive">
+            <table class="action-items-table">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Owner</th>
+                  <th>Deadline</th>
+                  <th>Priority</th>
+                </tr>
+              </thead>
+              <tbody id="actionItemsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. Follow-up Email -->
+        <div class="card result-card">
+          <div class="card-header-flex">
+            <h2>Follow-up Email</h2>
+            <button id="copyEmailBtn" class="btn btn-secondary">Copy to clipboard</button>
+          </div>
+          <textarea id="emailTextarea" rows="10" readonly class="email-textarea"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
