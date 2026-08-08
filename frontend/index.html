@@ -4,62 +4,351 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Meeting Assistant</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --primary-color: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #e2e8f0;
+      --error-bg: #fef2f2;
+      --error-text: #dc2626;
+      --error-border: #fecaca;
+      --radius: 8px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+    }
+
+    /* Audio Input Group Styling */
+    .audio-input-group {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .file-input {
+      flex: 1;
+      min-width: 240px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background-color: #ffffff;
+      color: var(--text-main);
+    }
+
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      resize: vertical;
+      background-color: #ffffff;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .actions {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Error Text & Banner */
+    .error-text {
+      color: var(--error-text);
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+
+    .error-banner {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+      padding: 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+
+    /* Loading Text */
+    .loading-container {
+      text-align: center;
+      padding: 1.5rem 0;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Results Header Flex */
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .card-header-flex h2 {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .result-card h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Tone Badges (green=positive, gray=neutral, amber=tense) */
+    .tone-badge {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.25rem 0.625rem;
+      border-radius: 12px;
+      text-transform: capitalize;
+    }
+
+    .tone-positive {
+      background-color: #dcfce7;
+      color: #15803d; /* Green */
+    }
+
+    .tone-neutral {
+      background-color: #f1f5f9;
+      color: #475569; /* Gray */
+    }
+
+    .tone-tense {
+      background-color: #fef3c7;
+      color: #b45309; /* Amber */
+    }
+
+    .decisions-list {
+      padding-left: 1.25rem;
+    }
+
+    .decisions-list li {
+      margin-bottom: 0.5rem;
+    }
+
+    /* Priority Coloring (red=high, amber=medium, gray=low) */
+    .priority-high {
+      color: #dc2626; /* Red */
+      font-weight: 600;
+    }
+
+    .priority-medium {
+      color: #d97706; /* Amber */
+      font-weight: 600;
+    }
+
+    .priority-low {
+      color: #64748b; /* Gray */
+      font-weight: 600;
+    }
+
+    /* Table Styling */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    .action-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .action-items-table th,
+    .action-items-table td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border: 1px solid var(--border-color);
+    }
+
+    .action-items-table th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .action-items-table tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .email-textarea {
+      background-color: #f8fafc;
+      cursor: text;
+    }
+
+    /* Utility */
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
 <body>
   <div class="container">
     <header class="header">
       <h1>AI Meeting Assistant</h1>
-      <p class="subtitle">Extract key insights, decisions, action items, overall tone, and follow-up emails instantly.</p>
+      <p class="subtitle">Extract key insights, decisions, action items, and follow-up emails instantly.</p>
     </header>
 
     <main class="main-content">
+      <!-- Audio Upload Card -->
+      <section class="card upload-section">
+        <label for="audioFileInput" class="section-title">Upload Audio Recording</label>
+        <div class="audio-input-group">
+          <input 
+            type="file" 
+            id="audioFileInput" 
+            accept="audio/*,.mp3,.wav,.m4a,.mp4,.aac,.ogg,.webm" 
+            class="file-input"
+          />
+          <button id="transcribeBtn" class="btn btn-secondary">Transcribe Audio</button>
+        </div>
+        <div id="audioInputError" class="error-text hidden">Please select an audio file to transcribe.</div>
+      </section>
+
       <!-- Input Card -->
       <section class="card input-section">
         <label for="transcriptInput" class="section-title">Meeting Transcript</label>
         <textarea 
           id="transcriptInput" 
           rows="8" 
-          placeholder="Paste your meeting transcript or notes here..."
+          placeholder="Paste your meeting transcript here..."
         ></textarea>
         
         <div class="actions">
-          <button id="analyzeBtn" class="btn btn-primary">Analyze Transcript</button>
+          <button id="analyzeBtn" class="btn btn-primary">Analyze</button>
         </div>
 
-        <!-- Inline Validation Error -->
         <div id="inputError" class="error-text hidden">Please paste a meeting transcript to analyze.</div>
       </section>
 
       <!-- Loading State -->
       <div id="loadingIndicator" class="loading-container hidden">
-        <div class="spinner"></div>
-        <p class="loading-text">Analyzing transcript...</p>
+        Analyzing...
       </div>
 
-      <!-- General Error Message Area -->
+      <!-- Error Message Area -->
       <div id="errorMessage" class="error-banner hidden">
-        <span id="errorText">An error occurred while analyzing the transcript.</span>
+        <span id="errorText">An error occurred while processing your request.</span>
       </div>
 
-      <!-- Results Section (hidden by default) -->
+      <!-- Results Section -->
       <section id="resultsSection" class="results-container hidden">
-        <!-- 1. Summary & Overall Tone -->
+        <!-- Summary & Tone Badge -->
         <div class="card result-card">
           <div class="card-header-flex">
             <h2>Summary</h2>
-            <div id="toneBadge" class="badge hidden">Tone: <span id="toneValue"></span></div>
+            <div id="toneBadge" class="tone-badge hidden">Tone: <span id="toneValue"></span></div>
           </div>
-          <p id="summaryText" class="summary-paragraph"></p>
+          <p id="summaryText"></p>
         </div>
 
-        <!-- 2. Key Decisions -->
+        <!-- Key Decisions -->
         <div class="card result-card">
           <h2>Key Decisions</h2>
           <ul id="keyDecisionsList" class="decisions-list"></ul>
         </div>
 
-        <!-- 3. Action Items -->
+        <!-- Action Items Table -->
         <div class="card result-card">
           <h2>Action Items</h2>
           <div class="table-responsive">
@@ -77,7 +366,7 @@
           </div>
         </div>
 
-        <!-- 4. Follow-up Email -->
+        <!-- Follow-up Email -->
         <div class="card result-card">
           <div class="card-header-flex">
             <h2>Follow-up Email</h2>
@@ -89,6 +378,238 @@
     </main>
   </div>
 
-  <script src="script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Audio Upload Elements
+      const audioFileInput = document.getElementById("audioFileInput");
+      const transcribeBtn = document.getElementById("transcribeBtn");
+      const audioInputError = document.getElementById("audioInputError");
+
+      // Transcript & Analysis Elements
+      const transcriptInput = document.getElementById("transcriptInput");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      const inputError = document.getElementById("inputError");
+      const loadingIndicator = document.getElementById("loadingIndicator");
+      const errorMessage = document.getElementById("errorMessage");
+      const errorText = document.getElementById("errorText");
+      const resultsSection = document.getElementById("resultsSection");
+
+      const summaryText = document.getElementById("summaryText");
+      const toneBadge = document.getElementById("toneBadge");
+      const toneValue = document.getElementById("toneValue");
+      const keyDecisionsList = document.getElementById("keyDecisionsList");
+      const actionItemsTableBody = document.getElementById("actionItemsTableBody");
+      const emailTextarea = document.getElementById("emailTextarea");
+      const copyEmailBtn = document.getElementById("copyEmailBtn");
+
+      // Endpoints
+      const ANALYZE_URL = window.location.origin.startsWith("http")
+        ? `${window.location.origin}/analyze`
+        : "http://localhost:3000/analyze";
+
+      const TRANSCRIBE_URL = window.location.origin.startsWith("http")
+        ? `${window.location.origin}/transcribe-audio`
+        : "http://localhost:3000/transcribe-audio";
+
+      // 1. Audio Transcription Handler
+      transcribeBtn.addEventListener("click", async () => {
+        const file = audioFileInput.files[0];
+
+        // Reset state
+        audioInputError.classList.add("hidden");
+        errorMessage.classList.add("hidden");
+
+        if (!file) {
+          audioInputError.classList.remove("hidden");
+          return;
+        }
+
+        // Show loading state
+        loadingIndicator.textContent = "Transcribing audio...";
+        loadingIndicator.classList.remove("hidden");
+        transcribeBtn.disabled = true;
+
+        try {
+          const formData = new FormData();
+          formData.append("audio", file);
+
+          const response = await fetch(TRANSCRIBE_URL, {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || `Server error ${response.status}`);
+          }
+
+          if (data.transcript) {
+            transcriptInput.value = data.transcript;
+            transcriptInput.focus();
+          } else {
+            throw new Error("No transcription text returned from server.");
+          }
+        } catch (err) {
+          console.error("Transcription Error:", err);
+          errorText.textContent = err.message || "Failed to transcribe audio file.";
+          errorMessage.classList.remove("hidden");
+        } finally {
+          loadingIndicator.classList.add("hidden");
+          loadingIndicator.textContent = "Analyzing..."; // Reset default text
+          transcribeBtn.disabled = false;
+        }
+      });
+
+      // 2. Transcript Analysis Handler
+      analyzeBtn.addEventListener("click", async () => {
+        const transcript = transcriptInput.value.trim();
+
+        // Reset state
+        inputError.classList.add("hidden");
+        errorMessage.classList.add("hidden");
+        resultsSection.classList.add("hidden");
+
+        if (!transcript) {
+          inputError.classList.remove("hidden");
+          return;
+        }
+
+        // Show loading state
+        loadingIndicator.textContent = "Analyzing transcript...";
+        loadingIndicator.classList.remove("hidden");
+        analyzeBtn.disabled = true;
+
+        try {
+          const response = await fetch(ANALYZE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ transcript }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || `Server error ${response.status}`);
+          }
+
+          // Populate sections
+          renderResults(data);
+          resultsSection.classList.remove("hidden");
+        } catch (err) {
+          console.error("Analysis Error:", err);
+          errorText.textContent = err.message || "Failed to analyze transcript.";
+          errorMessage.classList.remove("hidden");
+        } finally {
+          loadingIndicator.classList.add("hidden");
+          analyzeBtn.disabled = false;
+        }
+      });
+
+      function renderResults(data) {
+        // Summary
+        summaryText.textContent = data.summary || "No summary available.";
+
+        // Tone Badge (green=positive, gray=neutral, amber=tense)
+        if (data.overall_tone) {
+          const tone = data.overall_tone.toLowerCase();
+          toneValue.textContent = data.overall_tone;
+          toneBadge.className = "tone-badge";
+          if (tone === "positive") {
+            toneBadge.classList.add("tone-positive");
+          } else if (tone === "tense") {
+            toneBadge.classList.add("tone-tense");
+          } else {
+            toneBadge.classList.add("tone-neutral");
+          }
+          toneBadge.classList.remove("hidden");
+        } else {
+          toneBadge.classList.add("hidden");
+        }
+
+        // Key Decisions
+        keyDecisionsList.innerHTML = "";
+        if (Array.isArray(data.key_decisions) && data.key_decisions.length > 0) {
+          data.key_decisions.forEach((decision) => {
+            const li = document.createElement("li");
+            li.textContent = decision;
+            keyDecisionsList.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.textContent = "No key decisions recorded.";
+          keyDecisionsList.appendChild(li);
+        }
+
+        // Action Items Table (red=high, amber=medium, gray=low)
+        actionItemsTableBody.innerHTML = "";
+        if (Array.isArray(data.action_items) && data.action_items.length > 0) {
+          data.action_items.forEach((item) => {
+            const tr = document.createElement("tr");
+
+            const tdTask = document.createElement("td");
+            tdTask.textContent = item.task || "not specified";
+
+            const tdOwner = document.createElement("td");
+            tdOwner.textContent = item.owner || "not specified";
+
+            const tdDeadline = document.createElement("td");
+            tdDeadline.textContent = item.deadline || "not specified";
+
+            const tdPriority = document.createElement("td");
+            tdPriority.textContent = item.priority || "not specified";
+            
+            const prio = (item.priority || "").toLowerCase();
+            if (prio === "high") {
+              tdPriority.className = "priority-high";
+            } else if (prio === "medium") {
+              tdPriority.className = "priority-medium";
+            } else if (prio === "low") {
+              tdPriority.className = "priority-low";
+            }
+
+            tr.appendChild(tdTask);
+            tr.appendChild(tdOwner);
+            tr.appendChild(tdDeadline);
+            tr.appendChild(tdPriority);
+
+            actionItemsTableBody.appendChild(tr);
+          });
+        } else {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.textContent = "No action items recorded.";
+          tr.appendChild(td);
+          actionItemsTableBody.appendChild(tr);
+        }
+
+        // Follow-up Email
+        emailTextarea.value = data.follow_up_email || "";
+      }
+
+      // Copy to Clipboard
+      copyEmailBtn.addEventListener("click", () => {
+        const text = emailTextarea.value;
+        if (!text) return;
+
+        navigator.clipboard.writeText(text).then(
+          () => {
+            const originalText = copyEmailBtn.textContent;
+            copyEmailBtn.textContent = "Copied!";
+            copyEmailBtn.disabled = true;
+
+            setTimeout(() => {
+              copyEmailBtn.textContent = originalText;
+              copyEmailBtn.disabled = false;
+            }, 1500);
+          },
+          (err) => {
+            console.error("Failed to copy:", err);
+          }
+        );
+      });
+    });
+  </script>
 </body>
 </html>
